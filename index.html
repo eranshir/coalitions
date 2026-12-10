@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>הסכם מול הסכם — הסכמי הקואליציה 2022 מול 2026</title>
+<meta name="description" content="השוואה מבוססת נתונים בין הסכמי הקואליציה של 2022 להסכם של 2026: כסף, חרדים, ביצוע בפועל 2022–2025, וזכויות. כל מספר עם מקור.">
+<meta property="og:title" content="הסכם מול הסכם — 2022 מול 2026">
+<meta property="og:description" content="1,780 סעיפים מול 39. כמה כסף, למי, ומה השתנה בדמוקרטיה ובזכויות. כל מספר עם מקור.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eranshir.github.io/coalitions/">
+<meta name="theme-color" content="#14213d">
+<link rel="stylesheet" href="fonts/fonts.css?v=3">
+<link rel="stylesheet" href="styles3.css?v=3">
+</head>
+<body>
+<a class="skip" href="#main">דלג לתוכן</a>
+<header class="top" id="top">
+  <nav class="nav" aria-label="ניווט">
+    <a class="brand" href="#top">הסכם <span>מול</span> הסכם</a>
+    <div class="links">
+      <a href="#money">הכסף</a>
+      <a href="#haredi">החרדים</a>
+      <a href="#parties-sec">הסיעות</a>
+      <a href="#society">חברה ומדינה</a>
+      <a href="#questions">שאלות</a>
+      <a href="#method">שיטה</a>
+    </div>
+  </nav>
+  <div class="hero">
+    <p class="kicker">הסכמי הקואליציה · דצמבר 2022 מול דצמבר 2026</p>
+    <h1>מה ויתרו, מה קיבלו,<br>ומה באמת השתנה.</h1>
+    <p class="lede">השוואה סעיף מול סעיף בין ששת ההסכמים של ממשלת נתניהו לבין הסכם הגג של ממשלת איזנקוט, יחד עם הביצוע בפועל של התקציב ב-2022–2025. כל מספר מקושר למקור שלו.</p>
+    <div class="legend big"><span class="k k22">2022 · הממשלה ה-37</span><span class="k k26">2026 · הממשלה ה-38</span></div>
+  </div>
+  <div class="stats" id="heroStats"></div>
+</header>
+
+<main id="main">
+
+<section id="money" class="sec">
+  <div class="sec-head reveal">
+    <p class="eyebrow">01 · הכסף</p>
+    <h2>הכספים הקואליציוניים: מה אושר, מה הובטח</h2>
+    <p class="intro">ב-2023 וב-2024 אושרו בהחלטות הממשלה מעטפות של כספים קואליציוניים. ההסכם של 2026 לא קובע מעטפת: יש בו רק סכומים נקובים לסעיפים מסוימים.</p>
+  </div>
+  <div id="envChart"></div>
+
+  <div class="sec-head reveal sub">
+    <h3>לאן הולך הכסף שנקוב בהסכמים</h3>
+    <p class="intro">כל הסכום שהסכם קבע במפורש, לפי תחום. ב-2022 הכסף התפזר על פני עשרה תחומים. ב-2026 כולו בתחום אחד.</p>
+  </div>
+  <div id="catChart"></div>
+
+  <div class="sec-head reveal sub">
+    <h3>חוקרים בעצמכם: כל סעיף עם סכום</h3>
+    <p class="intro">סננו לפי הסכם, תחום או מילת חיפוש. הציטוט הוא לשון ההסכם.</p>
+  </div>
+  <div id="explorer" class="explorer"></div>
+</section>
+
+<section id="haredi" class="sec alt">
+  <div class="sec-head reveal">
+    <p class="eyebrow">02 · החרדים</p>
+    <h2>מה שהוצא בפועל, מול מה שהובטח</h2>
+    <p class="intro">ביצוע התקציב בארבעת הסעיפים המרכזיים של החינוך החרדי, לפי נתוני משרד האוצר. הנקודה של 2026 היא מה שההסכם החדש מתחייב אליו.</p>
+  </div>
+  <div class="totals" id="harediTotals" aria-label="ביצוע ארבעת הסעיפים המרכזיים, מיליוני ₪"></div>
+  <div class="minis" id="harediCharts"></div>
+  <div class="sec-head reveal sub">
+    <h3>התחייבויות כספיות לחרדים: הסכם מול הסכם</h3>
+    <p class="intro">מיליוני ₪ בשנה, כפי שנקבו בהסכמים עצמם.</p>
+  </div>
+  <div id="harediNamed" class="named"></div>
+</section>
+
+<section id="parties-sec" class="sec">
+  <div class="sec-head reveal">
+    <p class="eyebrow">03 · הסיעות</p>
+    <h2>מה כל סיעה קיבלה</h2>
+    <p class="intro">ההתחייבויות המרכזיות לכל סיעה, כפי שהן כתובות בהסכמים.</p>
+  </div>
+  <div class="tabs" id="partyTabs" role="group" aria-label="בחירת שנה">
+    <button type="button" data-y="2022" aria-pressed="true">2022 · ממשלת נתניהו</button>
+    <button type="button" data-y="2026" aria-pressed="false">2026 · ממשלת איזנקוט</button>
+  </div>
+  <div id="parties"></div>
+</section>
+
+<section id="society" class="sec alt">
+  <div class="sec-head reveal">
+    <p class="eyebrow">04 · חברה ומדינה</p>
+    <h2>דמוקרטיה, זכויות ושוויון: סעיף מול סעיף</h2>
+    <p class="intro">20 נושאים. לכל אחד: מה כתוב ב-2022, מה כתוב ב-2026, ובאיזה כיוון זה זז. כולל הוויתורים.</p>
+  </div>
+  <div class="board" id="socBoard"></div>
+  <div class="filters" id="socFilter" role="group" aria-label="סינון לפי כיוון"></div>
+  <div id="socRows"></div>
+</section>
+
+<section id="questions" class="sec">
+  <div class="sec-head reveal">
+    <p class="eyebrow">05 · שאלות ותשובות</p>
+    <h2>שאלות שכדאי לשאול, תשובות מתוך הנתונים</h2>
+    <p class="intro">לכל תשובה יש חישוב גלוי ומקורות. כל תשובה אפשר לשתף ככרטיס.</p>
+  </div>
+  <div id="qa" class="qa"></div>
+</section>
+
+<section id="method" class="sec alt">
+  <div class="sec-head reveal">
+    <p class="eyebrow">06 · שיטה ומקורות</p>
+    <h2>מה לא ידוע, ואיך חישבנו</h2>
+  </div>
+  <div class="two">
+    <div>
+      <h3>מה לא ידוע</h3>
+      <ul id="unknowns" class="unk"></ul>
+    </div>
+    <div>
+      <h3>שיטה</h3>
+      <ul class="unk">
+        <li>ביצוע: הוצאה בפועל לפי סעיף תקציבי, מתוך מאגר ביצוע התקציב של משרד האוצר (דרך מפתח התקציב).</li>
+        <li>התחייבויות: הסכום כפי שנכתב בהסכם. סכום רב-שנתי חולק במספר השנים; סכום חד-פעמי מוצג אך אינו נכלל בסיכום השנתי.</li>
+        <li>סעיף בלי סכום מוצג כ"לא נקוב" — לעולם לא כאפס ולא כהערכה.</li>
+        <li>אחוזים מחושבים בדפדפן מתוך אותם מספרים שמוצגים בעמוד.</li>
+      </ul>
+      <h3>מקורות</h3>
+      <ul id="sources" class="srcs"></ul>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="foot">
+  <p>הסכם מול הסכם · נתונים מעודכנים ל-10.12.2026 · כל מספר עם מקור</p>
+</footer>
+
+<dialog id="shareDlg" aria-labelledby="shTitle">
+  <div class="dlg">
+    <h2 id="shTitle">שיתוף</h2>
+    <img id="shareImg" alt="">
+    <div class="shbtns">
+      <button type="button" id="shNative" class="primary">שיתוף מהטלפון</button>
+      <button type="button" id="shDl">הורדת תמונה</button>
+      <a id="shWa" target="_blank" rel="noopener">וואטסאפ</a>
+      <a id="shX" target="_blank" rel="noopener">X</a>
+      <a id="shFb" target="_blank" rel="noopener">פייסבוק</a>
+    </div>
+    <button type="button" id="shClose" class="close" aria-label="סגירה">×</button>
+  </div>
+</dialog>
+
+<script src="data3.js?v=3"></script>
+<script src="app3.js?v=3"></script>
+</body>
+</html>
