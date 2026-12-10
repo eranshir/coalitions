@@ -33,11 +33,17 @@ const pct = (a,b) => Math.round((a-b)/b*100);
 const sum = (arr, f=x=>x) => arr.reduce((s,x)=>s+(f(x)||0),0);
 
 /* ---------- derived numbers (computed once, displayed everywhere) ---------- */
-const annual22 = ITEMS22.filter(i=>i.kind!=="סכום כולל");
+const NOSUM = ["סכום כולל","מתוך תקציב קיים"];
+const isAnn = i => !NOSUM.includes(i.kind);
+const annual22 = ITEMS22.filter(isAnn);
+const annual26 = ITEMS26.filter(isAnn);
 const T22 = sum(annual22, i=>i.amt);
-const T26 = sum(ITEMS26, i=>i.amt);
+const T26 = sum(annual26, i=>i.amt);
 const H22 = sum(annual22.filter(i=>i.cat==="haredi"), i=>i.amt);
-const H26x = sum(ITEMS26.filter(i=>!i.n.includes("מוסדות תורניים")), i=>i.amt);
+const YADD = ITEMS26.find(i=>i.n.includes("המוסדות התורניים")).amt;
+const H26x = sum(annual26.filter(i=>i.cat==="haredi"&&!i.n.includes("המוסדות התורניים")), i=>i.amt);
+const RIGHTS26 = sum(annual26.filter(i=>i.cat==="rights"), i=>i.amt);
+const sgn = v => "\u200E"+(v>0?"+":"")+v+"%\u200E";
 const YESH = HAREDI_EXEC[0];
 const core = k => sum(HAREDI_EXEC, r=>r[k]);
 const RATIO = T22/T26;
@@ -77,9 +83,9 @@ const num = (v, dec=0, cls) => el("span",{class:"num "+(cls||""), "data-to":v, "
 function hero(){
   const box=$("#heroStats");
   const S=[
-    {k:"סעיפים בהסכמים", a:FACTS.clauses22, b:FACTS.clauses26, u:"", note:"שישה הסכמים נפרדים מול הסכם גג אחד", share:"size"},
-    {k:"כסף שנקוב בהסכמים, בשנה", a:T22/1000, b:T26/1000, dec:1, u:"מיליארד ₪", note:`${annual22.length} סעיפים עם סכום מול ${ITEMS26.length}`, share:"total"},
-    {k:"תקציב הישיבות", a:YESH.y23, b:YESH.c26, u:"מיליון ₪", la:"ביצוע 2023", lb:"התחייבות 2026", note:"מה שהוצא בפועל מול מה שהובטח", share:"more"},
+    {k:"כסף שנקוב בהסכמים, בשנה", a:T22/1000, b:T26/1000, dec:1, u:"מיליארד ₪", note:`${annual22.length} סעיפים עם סכום מול ${annual26.length} · בלי תקציב הביטחון`, share:"total"},
+    {k:"תקציב הישיבות", a:YESH.y23, b:YESH.c26, u:"מיליון ₪", la:"ביצוע 2023 (שיא)", lb:"2027: בסיס + 1.4 מיליארד", note:"הוויתור הכספי הגדול של 2026", share:"more"},
+    {k:"דמוקרטיה, שוויון וזכויות, בשנה", a:0, b:RIGHTS26, u:"מיליון ₪", note:"מנהלת הדמוקרטיה, אגף הלהט״ב, שוויון מגדרי", share:"rights"},
     {k:"תנאי לתקציב", ta:"חוק-יסוד: לימוד תורה", tb:"חוק-יסוד: השירות", note:"מה צריך לעבור בכנסת לפני התקציב", share:"condition"}
   ];
   S.forEach(s=>{
@@ -132,7 +138,7 @@ function envelopeChart(){
   });
   host.appendChild(watch(el("figure",{class:"chart"},[svg,
     el("figcaption",{},"מיליארדי ₪. 2023–2024: מעטפת הכספים הקואליציוניים שאושרה בהחלטות הממשלה. 2026: אין מעטפת — רק סכומים נקובים בהסכם."),
-    srcLine(["dec241","calcut","wiki","agr38"])])));
+    srcLine(["dec241","calcut","wiki","umb","utj","dem","yahad","ib"])])));
 }
 function wrapLabel(svg, text, x, y, size, maxw){
   const words=text.split(" "), lines=[]; let cur="";
@@ -145,7 +151,7 @@ function wrapLabel(svg, text, x, y, size, maxw){
 function categoryChart(){
   const host=$("#catChart");
   const rows=Object.keys(CATS).map(k=>({k, l:CATS[k].l,
-    a:sum(annual22.filter(i=>i.cat===k),i=>i.amt), b:sum(ITEMS26.filter(i=>i.cat===k),i=>i.amt)}))
+    a:sum(annual22.filter(i=>i.cat===k),i=>i.amt), b:sum(annual26.filter(i=>i.cat===k),i=>i.amt)}))
     .filter(r=>r.a||r.b).sort((x,y)=>(y.a+y.b)-(x.a+x.b));
   const max=Math.max(...rows.map(r=>Math.max(r.a,r.b)));
   const list=el("div",{class:"hbars", role:"list"});
@@ -161,8 +167,8 @@ function categoryChart(){
   host.appendChild(watch(el("figure",{class:"chart"},[
     el("div",{class:"legend"},[el("span",{class:"k k22"},"הסכמי 2022"), el("span",{class:"k k26"},"הסכם 2026")]),
     list,
-    el("figcaption",{},`מיליוני ₪ בשנה, לפי תחום. סכומים רב-שנתיים חולקו לשנה; סכומים חד-פעמיים לא נכללו. סה״כ: ${fmt(T22)} ב-2022 מול ${fmt(T26)} ב-2026.`),
-    srcLine(["agr37","sheet","agr38"])])));
+    el("figcaption",{},`מיליוני ₪ בשנה, לפי תחום. 2026: הסכומים לשנת 2027. סכומים רב-שנתיים חולקו לשנה; חד-פעמיים, «מתוך תקציב קיים» ותקציב הביטחון לא נכללו. סה״כ: ${fmt(T22)} ב-2022 מול ${fmt(T26)} ב-2026.`),
+    srcLine(["agr37","sheet","umb","utj","dem","yahad","ib"])])));
 }
 
 function explorer(){
@@ -191,8 +197,8 @@ function explorer(){
       el("td",{},el("span",{class:"chip",style:`--c:${CATS[i.cat].c}`},CATS[i.cat].l)),
       el("td",{class:"r"},[el("span",{class:"amt"},fmt(i.amt)), el("small",{},i.kind), el("i",{class:"mini",style:`--w:${Math.max(2,i.amt/max*100)}%`})])
     ])));
-    const s=sum(rows.filter(r=>r.kind!=="סכום כולל"),r=>r.amt);
-    count.textContent=`${rows.length} סעיפים · ${fmt(s)} מיליון ₪ בשנה (בלי סכומים חד-פעמיים)`;
+    const s=sum(rows.filter(isAnn),r=>r.amt);
+    count.textContent=`${rows.length} סעיפים · ${fmt(s)} מיליון ₪ בשנה (בלי סכומים חד-פעמיים ו«מתוך תקציב קיים»)`;
   }
   draw();
   host.appendChild(el("div",{class:"unnamed"},[
@@ -224,7 +230,7 @@ function harediCharts(){
       svg.appendChild(sv("text",{x:p[0],y:H-10,class:"axis","text-anchor":"middle"},lab[i]));
     });
     const x26=xs(4);
-    svg.appendChild(sv("text",{x:x26,y:H-10,class:"axis b","text-anchor":"middle"},"2026"));
+    svg.appendChild(sv("text",{x:x26,y:H-10,class:"axis b","text-anchor":"middle"},"2027"));
     if(r.c26!=null){
       svg.appendChild(sv("line",{x1:pts[3][0],y1:pts[3][1],x2:x26,y2:y(r.c26),class:"commit"}));
       svg.appendChild(sv("circle",{cx:x26,cy:y(r.c26),r:7,class:"c26"}));
@@ -237,12 +243,12 @@ function harediCharts(){
       el("h4",{},[r.n," ",el("span",{class:"code"},r.code)]),
       svg,
       el("figcaption",{},[
-        `ביצוע בפועל, מיליוני ₪. 2026: ${r.c26note}. תקציב 2026 המאושר: ${fmt(r.b26)}.`,
-        d23!=null? el("b",{class:"delta "+(d23<0?"neg":"pos")}, ` התחייבות 2026 מול ביצוע 2023: ${d23>0?"+":""}${d23}%`):null
+        `ביצוע בפועל, מיליוני ₪. הנקודה האחרונה (2027): ${r.c26note}. תקציב 2026 המאושר: ${fmt(r.b26)}.`,
+        d23!=null? el("b",{class:"delta "+(d23<0?"neg":"pos")}, ` 2027 מול ביצוע 2023: ${sgn(d23)}`):null
       ])
     ])));
   });
-  host.after(srcLine(["obudget","agr38"]));
+  host.after(srcLine(["obudget","utj"]));
 
   // totals strip
   const st=$("#harediTotals");
@@ -257,7 +263,7 @@ function harediCharts(){
   // named commitments: haredi 2022 vs 2026
   const nc=$("#harediNamed");
   const rows=[
-    {l:"ישיבות", a:null, an:"ערך נקודה ≥ 653 ₪ — בלי סכום כולל", b:YESH.c26},
+    {l:"ישיבות — תוספת שנקבעה בהסכם", a:null, an:"ערך נקודה ≥ 653 ₪ — בלי סכום כולל", b:YADD},
     {l:"כל יתר הסעיפים לחרדים, עם סכום", a:H22, b:H26x}
   ];
   nc.append(watch(el("div",{class:"vs"},rows.map(r=>el("div",{class:"vsrow"},[
@@ -284,7 +290,7 @@ function parties(){
     host.replaceChildren(
       el("p",{class:"seatsline"},[ yr==="2022"
         ? `קואליציה של ${FACTS.seats22} מנדטים · ${FACTS.parties22} הסכמים נפרדים · ${nf.format(FACTS.clauses22)} סעיפים`
-        : `גוש של ${tot} מנדטים (כולל יהדות התורה) · הסכם גג אחד · ${FACTS.clauses26} סעיפים`]),
+        : `גוש של ${tot} מנדטים · הסכם גג (${FACTS.clauses26} סעיפים) + הסכם הצטרפות של יהדות התורה + 3 הסכמים נלווים`]),
       el("div",{class:"seats","aria-hidden":"true"}, P.flatMap((p,pi)=>Array.from({length:p.seats||0},()=>el("i",{class:"seat c"+pi,title:p.n})))),
       el("div",{class:"pcards"},P.map((p,pi)=>el("article",{class:"pcard"},[
         el("header",{},[el("span",{class:"sw c"+pi}), el("h3",{},p.n), p.seats?el("span",{class:"mand"},[bdi(p.seats)," מנדטים"]):el("span",{class:"mand muted"},"ללא ייצוג נפרד")]),
@@ -296,8 +302,8 @@ function parties(){
   };
   $$("button",tabs).forEach(b=>b.addEventListener("click",()=>{$$("button",tabs).forEach(x=>x.setAttribute("aria-pressed",x===b));render(b.dataset.y);}));
   render("2022");
-  host.after(el("p",{class:"note"},"2026: חלוקת התפקידים בין הסיעות (נספח ב׳) לא פורסמה — לכן אין כאן משרדים לפי סיעה. מנדטים: תוצאות 27.10.2026."));
-  host.parentElement.appendChild(srcLine(["sheet","agr37","agr38","elect"]));
+  host.after(el("p",{class:"note"},"2026: המשרדים לפי נספח חלוקת התפקידים. מנדטים: תוצאות 27.10.2026."));
+  host.parentElement.appendChild(srcLine(["sheet","agr37","umb","utj","dem","yahad","ib","roles","elect"]));
 }
 
 /* ======================================================
@@ -330,7 +336,7 @@ function society(){
     }).filter(Boolean));
   }
   draw();
-  host.after(srcLine(["agr37","sheet","agr38"]));
+  host.after(srcLine(["agr37","sheet","umb","utj","dem"]));
 }
 
 /* ======================================================
@@ -339,15 +345,14 @@ function society(){
 const CALC = {
   more(){ return tbl([
       ["","2022 (נתניהו)","2026 (איזנקוט)"],
-      ["ישיבות — ביצוע 2023 / התחייבות 2026", fmt(YESH.y23), fmt(YESH.c26)],
-      ["ישיבות — ביצוע 2024 / התחייבות 2026", fmt(YESH.y24), fmt(YESH.c26)],
-      ["יתר הסעיפים לחרדים עם סכום (בשנה)", fmt(H22), fmt(H26x)],
-      ["4 סעיפי הליבה — ביצוע 2023", fmt(core("y23")), "לא נקוב"]
-    ], `שינוי בישיבות מול 2023: ${pct(YESH.c26,YESH.y23)}%. מול 2024: +${pct(YESH.c26,YESH.y24)}%. יתר הסעיפים: ${pct(H26x,H22)>0?"+":""}${pct(H26x,H22)}%.`); },
-  total(){ return tbl([["","2022","2026"],["סעיפים עם סכום", annual22.length+" (+"+(ITEMS22.length-annual22.length)+" חד-פעמיים)", ITEMS26.length],["סה״כ בשנה, מיליוני ₪", fmt(T22), fmt(T26)]], `יחס: פי ${nf.format(Math.round(RATIO*10)/10)}.`); },
-  where(){ const rows=Object.keys(CATS).map(k=>[CATS[k].l, sum(annual22.filter(i=>i.cat===k),i=>i.amt), sum(ITEMS26.filter(i=>i.cat===k),i=>i.amt)]).filter(r=>r[1]||r[2]).sort((a,b)=>b[1]-a[1]);
+      ["ישיבות — ביצוע 2023 / 2027 (בסיס 2026 + 1.4 מיליארד)", fmt(YESH.y23), fmt(YESH.c26)],
+      ["ישיבות — ביצוע 2024 / 2027", fmt(YESH.y24), fmt(YESH.c26)],
+      ["יתר הסעיפים לחרדים עם סכום (בשנה)", fmt(H22), fmt(H26x)]
+    ], `ישיבות מול 2023: ${sgn(pct(YESH.c26,YESH.y23))}. מול 2024: ${sgn(pct(YESH.c26,YESH.y24))}. יתר הסעיפים: ${sgn(pct(H26x,H22))}.`); },
+  total(){ return tbl([["","2022","2026"],["סעיפים עם סכום שנתי", annual22.length+" (+"+(ITEMS22.length-annual22.length)+" חד-פעמיים)", annual26.length+" (+"+(ITEMS26.length-annual26.length)+" חד-פעמיים / מתוך תקציב קיים)"],["סה״כ בשנה, מיליוני ₪", fmt(T22), fmt(T26)+" (2027)"]], `יחס: פי ${nf.format(Math.round(RATIO*10)/10)}.`); },
+  where(){ const rows=Object.keys(CATS).map(k=>[CATS[k].l, sum(annual22.filter(i=>i.cat===k),i=>i.amt), sum(annual26.filter(i=>i.cat===k),i=>i.amt)]).filter(r=>r[1]||r[2]).sort((a,b)=>(b[1]+b[2])-(a[1]+a[2]));
     return tbl([["תחום","2022 (%)","2026 (%)"],...rows.map(r=>[r[0], Math.round(r[1]/T22*100)+"%", Math.round(r[2]/T26*100)+"%"])]); },
-  exec(){ return tbl([["","אושר","אחרי עדכון"],["2023","5,699","קוצץ כמיליארד"],["2024","7,970","5,700 → 6,100"],["2026","אין מעטפת","2,327 נקובים"]],"מיליוני ₪."); },
+  exec(){ return tbl([["","אושר","אחרי עדכון"],["2023","5,699","קוצץ כמיליארד"],["2024","7,970","5,700 → 6,100"],["2026","אין מעטפת",nf.format(Math.round(T26))+" נקובים (2027)"]],"מיליוני ₪."); },
   settle(){ return tbl([["משרד ההתיישבות (04.52.13), ביצוע","מיליוני ₪"],["2022","203"],["2023","337"],["2024","289"],["2025","508"],["2026","המנהלת מבוטלת (§11(יז))"]]); }
 };
 function tbl(rows, foot){
@@ -375,17 +380,19 @@ function qa(){
    SHARE CARDS (canvas 1080×1350)
    ====================================================== */
 const CARD = {
-  size:{k:"הסכם מול הסכם", t:"כמה סעיפים יש בהסכמים?", a:[nf.format(FACTS.clauses22),"סעיפים · 2022"], b:[String(FACTS.clauses26),"סעיפים · 2026"], v:"שישה הסכמים נפרדים הוחלפו בהסכם גג אחד"},
-  total:{k:"הכסף", t:"כמה כסף נקוב בהסכמים, בשנה?", a:[fmtB(T22),"מיליארד ₪ · 2022"], b:[fmtB(T26),"מיליארד ₪ · 2026"], v:`פי ${nf.format(Math.round(RATIO*10)/10)} פחות כסף נקוב`},
-  more:{k:"החרדים", t:"האם החרדים מקבלים יותר מאשר בממשלת נתניהו?", a:[nf.format(Math.round(YESH.y23)),"מיליון ₪ לישיבות · ביצוע 2023"], b:[nf.format(YESH.c26),"מיליון ₪ לישיבות · התחייבות 2026"], v:`לא יותר: ${pct(YESH.c26,YESH.y23)}% מול השיא של 2023`},
+  total:{k:"הכסף", t:"כמה כסף נקבע בהסכמים, בשנה?", a:[fmtB(T22),"מיליארד ₪ · 2022"], b:[fmtB(T26),"מיליארד ₪ · 2027"], v:`פי ${nf.format(Math.round(RATIO*10)/10)} פחות כסף נקוב · בלי תקציב הביטחון`},
+  more:{k:"החרדים", t:"כמה יקבלו הישיבות?", a:[nf.format(Math.round(YESH.y23)),"מיליון ₪ · ביצוע 2023 (שיא)"], b:[nf.format(Math.round(YESH.c26)),"מיליון ₪ · 2027: בסיס + 1.4 מיליארד"], v:`${sgn(pct(YESH.c26,YESH.y23))} מול השיא של ממשלת נתניהו`},
+  rights:{k:"דמוקרטיה וזכויות", t:"כמה כסף לדמוקרטיה, שוויון וזכויות?", a:["0","מיליון ₪ נקובים · 2022"], b:[nf.format(Math.round(RIGHTS26)),"מיליון ₪ בשנה · 2026"], v:"מנהלת הדמוקרטיה, אגף הלהט״ב, הרשות לשוויון מגדרי"},
   condition:{k:"התנאי לתקציב", t:"מה צריך לעבור לפני התקציב?", a:["חוק-יסוד: לימוד תורה","2022"], b:["חוק-יסוד: השירות","2026 · בתוך 90 יום"], v:"התנאי התהפך", txt:true},
-  price:{k:"דת ומדינה", t:"מה המחיר שאינו כסף?", a:["סטטוס קוו","2022"], b:["סטטוס קוו + וטו בכתב","2026 · §25"], v:"זה הוויתור המשמעותי של 2026", txt:true},
-  where:{k:"הכסף", t:"לאן הולך הכסף הנקוב?", a:["10 תחומים","2022"], b:["תחום אחד","2026 · חינוך חרדי"], v:"ביטחון לאומי, בריאות והתיישבות ירדו מהשולחן", txt:true},
+  price:{k:"דת ומדינה", t:"מה המחיר שאינו כסף?", a:["תיקון חוק איסור הפליה","2022"], b:["אותו תיקון + וטו בכתב","2026 · יהדות התורה"], v:"הפרדה מגדרית לא תיחשב הפליה — גם ב-2026", txt:true},
+  where:{k:"הכסף", t:"לאן הולך הכסף הנקוב?", a:["ביטחון לאומי, בריאות","2022 · התחומים הגדולים"], b:["חינוך חרדי, רווחה","2026 · התחומים הגדולים"], v:"להתיישבות ביו״ש — אפס שקלים נקובים", txt:true},
   exec:{k:"ביצוע", t:"כספים קואליציוניים שאושרו", a:["5.7 / 7.97","מיליארד ₪ · 2023 / 2024"], b:["אין מעטפת","2026"], v:"בתקציב המלחמה של 2023 קוצץ כמיליארד בלבד", txt:true},
   settle:{k:"התיישבות", t:"מה קורה למנהלת ההתיישבות?", a:["508","מיליון ₪ · ביצוע 2025"], b:["מבוטלת","בתוך 30 יום · §11(יז)"], v:"ביטול החלטה 657 והשר הנוסף במשרד הביטחון"},
-  courts:{k:"מערכת המשפט", t:"מה קורה למערכת המשפט?", a:["פסקת התגברות","2022 · בעדיפות מוחלטת"], b:["ועדת מומחים","2026 · בהסכמת כל הסיעות"], v:"מחקיקה חד-צדדית להסכמה", txt:true},
-  new:{k:"חדש ב-2026", t:"מה חדש לגמרי?", a:["14 יום","ועדת חקירה ממלכתית"], b:["90 יום","חוק-יסוד: השירות"], v:"6 התחייבויות שלא היו ב-2022", txt:true},
-  missing:{k:"שתיקה", t:"מה לא נמצא באף הסכם?", a:["להט״ב","לא מופיע"], b:["נישואין אזרחיים","לא מופיע"], v:"ולימודי ליבה אינם תנאי לתקצוב החרדי", txt:true}
+  courts:{k:"מערכת המשפט", t:"מה קורה למערכת המשפט?", a:["פסקת התגברות","2022 · בעדיפות מוחלטת"], b:["ועדת מומחים","2026 · בהסכמת כל הסיעות"], v:"ועוד 500 תקני פרקליטות ו-100 שופטים", txt:true},
+  new:{k:"חדש ב-2026", t:"מה חדש לגמרי?", a:["14 יום","ועדת חקירה ממלכתית"], b:["90 יום","חוק-יסוד: השירות"], v:"12 התחייבויות שלא היו ב-2022", txt:true},
+  clash:{k:"סתירות", t:"האם ההסכמים סותרים זה את זה?", a:["ברית זוגיות לבני זוג מאותו המין","הדמוקרטים"], b:["נישואין ומעמד אישי בסטטוס קוו","יהדות התורה · עם וטו"], v:"יהדות התורה: «אינה מחויבת» להסכמים הנלווים", txt:true},
+  missing:{k:"שתיקה", t:"מה לא נמצא באף הסכם?", a:["נישואין אזרחיים","לא מופיע"], b:["ליבה כתנאי לתקצוב","לא מופיע"], v:"גם לא בהסכמים הנלווים", txt:true},
+  size:{k:"הסכם מול הסכם", t:"כמה הסכמים יש?", a:["6 הסכמים","2022 · 1,780 סעיפים"], b:["גג + 4","2026 · רוב הכסף בהסכמים הנלווים"], v:"יהדות התורה חתמה על הסכם הצטרפות נפרד", txt:true}
 };
 function shareBtn(id){
   if(!CARD[id]) return null;
@@ -408,19 +415,19 @@ async function drawCard(id){
   let y=280; wrap(x,c.t,W-140).slice(0,3).forEach(l=>{x.fillText(l,W-70,y); y+=82;});
   y+=40;
   const box=(cx,label,val,sub,col)=>{
-    x.fillStyle=col; x.fillRect(cx-430,y,430,440);
+    x.fillStyle=col; x.fillRect(cx-410,y,410,440);
     x.fillStyle="#fff"; x.textAlign="right"; x.font="500 30px Heebo"; x.fillText(label,cx-30,y+60);
     x.font=c.txt?"900 56px 'Frank Ruhl Libre'":"900 120px Heebo";
-    const vl=wrap(x,val,370); let yy=y+(c.txt?190:230); vl.slice(0,3).forEach(l=>{x.fillText(l,cx-30,yy); yy+=c.txt?66:0;});
-    x.font="400 30px Heebo"; let ys=y+360; wrap(x,sub,370).slice(0,2).forEach(l=>{x.fillText(l,cx-30,ys); ys+=38;});
+    const vl=wrap(x,val,350); let yy=y+(c.txt?190:230); vl.slice(0,3).forEach(l=>{x.fillText(l,cx-30,yy); yy+=c.txt?66:0;});
+    x.font="400 30px Heebo"; let ys=y+360; wrap(x,sub,350).slice(0,2).forEach(l=>{x.fillText(l,cx-30,ys); ys+=38;});
   };
   box(W-70,"ממשלה 37 · נתניהו",c.a[0],c.a[1],"#b0603a");
-  box(W-70-430-40,"ממשלה 38 · איזנקוט",c.b[0],c.b[1],"#1f6f78");
-  x.fillStyle="#14213d"; x.textAlign="center"; x.font="700 64px Heebo"; x.fillText("←",W/2,y+240);
+  box(W-70-410-80,"ממשלה 38 · איזנקוט",c.b[0],c.b[1],"#1f6f78");
+  x.fillStyle="#14213d"; x.textAlign="center"; x.font="700 64px Heebo"; x.fillText("←",W-70-410-40,y+240);
   y+=530; x.textAlign="right"; x.fillStyle="#14213d"; x.font="700 46px Heebo";
   wrap(x,c.v,W-140).slice(0,2).forEach(l=>{ if(y<H-200){x.fillText(l,W-70,y); y+=60;} });
   x.fillStyle="#d8cfbd"; x.fillRect(70,H-150,W-140,2);
-  x.fillStyle="#555"; x.font="400 28px Heebo"; x.fillText("כל מספר עם מקור · ההסכמים המקוריים ונתוני ביצוע של משרד האוצר",W-70,H-95);
+  x.fillStyle="#555"; x.font="400 28px Heebo"; x.fillText("כל מספר עם מקור",W-70,H-95);
   x.textAlign="left"; x.fillStyle="#14213d"; x.font="700 30px Heebo"; x.fillText(SITE_URL.replace("https://",""),70,H-95);
   return cv;
 }
